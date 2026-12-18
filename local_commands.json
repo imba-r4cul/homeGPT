@@ -1,0 +1,36 @@
+{
+  "commands": [
+    {
+      "phrases": ["who are you", "what is your name", "what's your name"],
+      "action": "SPEAK",
+      "response": "I'm Body, your Home GPT assistant."
+    },
+    {
+      "phrases": ["what can you do", "how can you help me"],
+      "action": "SPEAK",
+      "response": "I can control the lights and fan, tell the time, and check the room temperature and humidity."
+    },
+    {
+      "phrases": ["light up the kitchen", "it's dark in the kitchen", "it is dark in the kitchen"],
+      "action": "KITCHEN_ON",
+      "response": "I've turned on the kitchen light."
+    },
+    {
+      "phrases": ["cool me down", "start the master bedroom fan"],
+      "action": "FAN_ON",
+      "response": "The master bedroom fan is on."
+    },
+    {
+      "phrases": ["stop the master bedroom fan"],
+      "action": "FAN_OFF"
+    },
+    {
+      "phrases": ["give me a room update", "how is the room"],
+      "action": "CLIMATE"
+    },
+    {
+      "phrases": ["what time is it", "tell me the time"],
+      "action": "TIME"
+    }
+  ]
+}

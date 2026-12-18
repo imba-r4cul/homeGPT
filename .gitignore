@@ -1,0 +1,76 @@
+# Python and local development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
+
+# Secrets and private Android builds (can embed the pairing code)
+.env
+.env.*
+.env-*
+*.env
+*.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+credentials.json
+secrets.json
+*.aia
+*.aix
+*.apk
+*.aab
+*.zip
+
+# Downloadable speech model, recordings and local music
+/vosk-model-*/
+/music/*
+!/music/README.txt
+*.mp3
+*.wav
+*.pcm
+
+# Arduino compile results and local rollback copies
+/uno-build/
+/firmware-backup-*/
+*.hex
+*.elf
+*.eep
+*.bin
+*.o
+*.a
+*.bak
+*.old
+
+# Private overrides and workstation notes. Commit the portable defaults only.
+*.local.json
+*.local.txt
+*.local.cmd
+*.local.py
+*.local
+*.aia.*
+*.apk.*
+/AGENTS.md
+/ANTIGRAVITY_HANDOFF.md
+
+# Previous standalone controllers kept locally for rollback
+/homegpt.py
+/homegpt_backup.py
+/homegpt_main.py
+/homegpt_v3.py
+/homegpt_voice.py
+/homegpt_voice_v2.py

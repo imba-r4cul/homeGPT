@@ -1,0 +1,160 @@
+HomeGPT V4 | Windows and XIAO ESP32-S3
+
+1. Follow README.md to install Python 3.10 and the required packages.
+2. Open the extracted project folder. Keep racul.py
+   next to the existing vosk-model-small-en-us-0.15 folder or one level below it.
+3. Connect the Uno and ESP32-S3. The default launcher expects V4 firmware
+   and uses the house microphone even during music. No upload is needed
+   for boards already set up for V4 and the LCD music display.
+   For V3 or laptop microphone controls during music, run
+   START_HOMEGPT.cmd --dual-mic from this folder instead.
+4. Close Serial Monitor. For V4, double-click START_HOMEGPT.cmd. The launcher uses
+   your existing Python 3.10 installation, packages and OPENAI_API_KEY.
+5. Wait for House microphone ready. Say “Badi” (like “body” or “baddie”),
+   pause until the short beep, then speak one request and stop. Allow a second
+   of quiet. You can also say “hey assistant”.
+   Or hold the physical button while speaking and release it as before.
+   Wait for the response to finish before your next command.
+6. Test “What's the current room condition?” and check against the LCD.
+   Test “I want to save electricity”. Use the button or wake phrase again
+   to answer yes or no within 20 seconds. “Too many lights” asks for a room.
+   Saving electricity only switches off the lights and fan.
+   The kitchen IR demonstration and controller remain active during use.
+
+Speaker volume and speech rate
+All replies use the Windows voice, both online and offline. Speech synthesis
+runs locally. Short standard switch confirmations are cached in memory.
+HOMEGPT_SPEECH_RATE=0 uses the normal Windows voice pace. For a more
+relaxed delivery, set HOMEGPT_SPEECH_RATE=-1 in Windows or .env and restart.
+The previous fast setting was 2. Speech rate does not affect the beep.
+HOMEGPT_VOLUME defaults to 100 for speech and the wake beep. To lower
+both, set HOMEGPT_VOLUME in Windows or .env (1 to 100) and restart. This
+does not change the kitchen warning tone, microphone gain or PC volume.
+
+Automatic voice switching
+The wake word and quick recognizer run locally with Vosk. When online,
+activated recordings go to OpenAI first, including simple light and fan
+requests. GPT-6 Luna interprets ordinary commands. Exact custom phrases,
+confirmation prompts, built-in routines and safety checks stay local.
+An unclear AI answer asks for clarification instead of trying a local guess.
+
+Without a network route, Badi uses Vosk immediately. If the network still
+looks connected, the first failed API request can take a few seconds.
+The same command falls back locally. Badi checks the API endpoint in the
+background about every 15 seconds online and 3 seconds after network errors.
+Client errors such as rate limits have a 30-second cooldown. The checks
+send no audio, transcript or API key. New requests resume online when the
+endpoint responds. Offline commands are never replayed. Use --offline to
+disable all OpenAI calls and connectivity checks for this session.
+
+Conversations with Badi
+Ask "What is photosynthesis?" After the answer, wait for the next beep and
+ask "Why do plants need it?" No wake word is needed for this next turn.
+Begin speaking within about 3 seconds of the beep. Each recording lasts up
+to 6 seconds. Silence returns Badi to wake-word mode. You can still wake
+Badi again for a related question. Badi uses up to 16 exchanges from the
+last 60 seconds, timed from the end of each reply. Say "Stop listening",
+"Clear memory" or "Goodbye" to end the conversation and clear this context.
+The PC console still shows earlier transcripts. Badi does not identify
+speakers, so anyone in the room can continue the conversation.
+
+The follow-up beep also follows custom spoken answers, sensor/time answers
+and confirmation prompts. A switch request in an automatic follow-up asks
+for confirmation. Say yes or no after the beep. Ordinary direct commands
+and routines keep their previous behavior. For wake word or button only,
+run py -3.10 racul.py --no-follow-up. For button only use --button-only.
+
+Google Maps and weather
+Set HOMEGPT_LOCATION in Windows or your private .env, or create an
+ignored location.local.txt beside racul.py with your city and country on
+one line. The environment variable takes priority. Restart after changing
+it. Without a default area, include the city in your request.
+Badi uses the area as a search center and does not track GPS.
+Try "What's the weather in London?" or "Where is the nearest pharmacy?"
+Travel time is a driving estimate. A nearby result is a suggested match,
+not guaranteed to be the closest or open. Forecasts support today and tomorrow.
+
+1. At https://console.cloud.google.com/ create or select your own project.
+   Set up Google Maps Platform billing and quotas. Requests may cost money.
+   Enable Places API (New), Routes API and Weather API in the API Library.
+2. At https://console.cloud.google.com/apis/credentials create an API key.
+   Restrict it to those three APIs. For an IP restriction use a stable
+   public egress IP, not the laptop's local Wi-Fi address.
+3. Choose one key source. Set GOOGLE_MAPS_API_KEY in Windows or .env,
+   or leave both unset and use protected storage as described below.
+   Double-click SETUP_GOOGLE.cmd on this PC. Paste your key at the hidden
+   prompt and press Enter. This runs one place and current weather lookup.
+   The key is protected by Windows DPAPI under the signed-in user's profile
+   at %LOCALAPPDATA%\HomeGPT\google.key. Rerun to replace the key.
+   An environment variable GOOGLE_MAPS_API_KEY takes precedence if present.
+   Don't put the key into chat, a shared project or the Android app.
+4. General chat works without a Google key, using your existing OpenAI key.
+   If a lookup fails, check the console and enabled APIs. Google provides
+   its setup guide at https://developers.google.com/maps/documentation/weather/get-api-key
+
+Changing the online command model
+HomeGPT uses GPT-6 Luna (gpt-6-luna) by default. To switch models, set
+HOMEGPT_MODEL in Windows or edit the matching line in your private .env.
+  HOMEGPT_MODEL=gpt-4.1-mini
+Use any model ID available to your account that supports the Responses API
+and structured JSON outputs. Save and restart HomeGPT. Check "Command model"
+in the console. Windows variables take priority over .env.
+This setting does not change speech transcription or offline commands.
+
+Custom voice commands (online and offline)
+For personal phrases, copy local_commands.json to local_commands.local.json
+beside racul.py unless that private file already exists. Both controllers
+use the entire private list instead of the public list when present at
+startup. Restart after creating or removing the file. Keep private replies
+out of the public file. Open the private file in Notepad, copy an entry,
+separate objects with commas, and save as UTF-8. For example:
+  {"phrases":["tell me a joke"],"action":"SPEAK","response":"Why was the light happy? It was switched on!"}
+Use exact, unique phrases. Capitalization and common punctuation are ignored.
+Confirmation words like "yes" and "cancel" are reserved. A question mark
+blocks direct appliance changes. SPEAK requires a response. For switches,
+the optional response is spoken only after the board confirms success.
+Switch actions: LIVING_ON, LIVING_OFF, KITCHEN_ON, KITCHEN_OFF, BEDROOM_ON,
+BEDROOM_OFF, MASTER_ON, MASTER_OFF, ALL_ON, ALL_OFF (lights), FAN_ON, FAN_OFF.
+Actions with built-in replies: TIME, TEMP, HUM, CLIMATE, SAVE (confirm lights
+and fan off), SLEEP (confirm lights off), WHICH (ask which lights to turn
+off), BOTH (immediately turn off lights and fan).
+The next ordinary request reloads edits. Check the console for errors.
+An invalid edit keeps the last valid list in memory. On a fresh start with
+no valid file, built-in commands still work. Removing a custom entry restores
+normal handling, including built-in routines and online interpretation.
+Vosk may mishear unfamiliar names. Add variants based on the "You" log.
+
+Conversational routines (online and offline)
+Say "Badi", wait for the beep, then say one phrase. Examples:
+  "I'm going outside", "I'm leaving" or "I'm heading out" immediately
+    switch off all four lights and the fan, without asking first.
+  "I'm home" or "Good morning" turns on the living room light.
+  "I'm going to the kitchen to cook" or "I'm going to make dinner"
+    turns on just the kitchen light. "I'm done cooking" turns it off.
+  "I'm heading to my bedroom" or "I'm going to the master bedroom"
+    turns on the light in the named room.
+  "I'm sweating" starts the master bedroom fan. "I'm chilly" stops it.
+  "Good night" asks before turning off the lights. The fan stays as it is.
+Use the follow-up beep, wake phrase or button for confirmations. These routines
+match English phrases in racul.py (ROUTINES). They do not detect occupancy.
+
+Privacy and limitations
+The model microphone streams idle audio to this PC over USB during wake mode.
+Vosk checks for the wake phrase locally. A button press, detected wake
+phrase or automatic follow-up beep opens a short recording window.
+Up to six seconds of audio may go to OpenAI for transcription per turn.
+Questions and short-term context, including recent custom answers, may
+go to OpenAI. Place names, search queries and location coordinates may go
+to Google for Maps and Weather lookups. Charges apply.
+Nearby speech or a false wake can cause unintended uploads or actions.
+This is a demonstration, not a safety alarm. Keep the PC and program running.
+Crowd noise can mask speech. Speak close to the microphone and use the
+button in loud conditions. The filter reduces rumble and low-level noise,
+but cannot isolate a particular speaker.
+
+Optional commands from the folder containing racul.py
+py -3.10 racul.py --button-only
+py -3.10 racul.py --offline
+py -3.10 racul.py --offline --button-only
+
+Ctrl+C stops the controller and requests lights and fan off.

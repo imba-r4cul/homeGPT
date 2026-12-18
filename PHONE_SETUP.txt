@@ -1,0 +1,52 @@
+HomeGPT for Android | MIT App Inventor
+
+1. Install the Python packages in README.md. Connect the phone and PC to
+   the same trusted private network. If multiple adapters are active,
+   set HOMEGPT_HOST to the PC's private IPv4 address in Windows or .env.
+   Windows takes priority. Reopen both terminals after changing it.
+
+2. Run START_HOMEGPT.cmd or START_EXHIBIT.cmd without --no-phone. Use
+   only one controller at a time. Look for "HomeGPT phone" and "BADI READY".
+   Keep the terminal open and private. Allow Python on private networks only.
+   The phone service uses unencrypted HTTP on TCP port 5000. Do not forward
+   it to the internet. Stopping the controller requests lights and fan off.
+
+3. Save App Inventor edits under another name before generating. In another
+   Command Prompt in this folder under the same Windows account, run the
+   following command. It overwrites HomeGPTAlerts.aia with the automatically
+   selected PC address and local pairing code.
+
+   py -3.10 build_homegpt_app.py
+
+   Keep the generated project and APK private. Importing the archive uploads
+   its pairing data to MIT App Inventor. Do not publish it to a gallery.
+   Open https://ai2.appinventor.mit.edu/
+   Choose Projects > Import project (.aia) from my computer and select
+   HomeGPTAlerts.aia. For a live test, choose Connect > AI Companion. Scan the
+   displayed QR code in MIT AI2 Companion on Android. For a standalone
+   app use Build > Android App (.apk) and install the resulting APK.
+
+4. Tap Connect. The project and APK contain the pairing code. Keep both private.
+   After connecting, first verify the temperature and humidity. Test one
+   light on and off, then check that a voice change appears within 3 seconds.
+   Check the master fan last. Commands change the actual model house.
+   The everything-off button immediately requests lights off and fan off.
+
+5. Keep the connected app open for kitchen IR alerts. It checks every
+   1.5 seconds while in the foreground. A red warning indicates detection.
+   Changes between checks appear together in one temporary notification.
+   The dashboard lists the latest four changes with PC timestamps.
+   This is a demo, not a monitored alarm or a background push service.
+
+6. If disconnected, check Wi-Fi client isolation, VPN adapters, the firewall
+   and the selected address. Rebuild, reimport and replace the installed APK
+   whenever the address, pairing code, Windows account or PC changes.
+   To rotate an exposed code, stop the controller when safe, remove only
+   %LOCALAPPDATA%\HomeGPT\phone.key, then restart and repeat step 3.
+   To disable the service, pass --no-phone to the launcher.
+
+Light states are the last commands acknowledged by the ESP32. They start
+as Unknown and may be stale after a board reset. Fan status comes from Uno
+telemetry. Missing readings appear as dashes. The dashboard stops refreshing
+after a connection error. Reconnect to continue. Check devices after any
+unconfirmed group command because one board may have acted before the other.
